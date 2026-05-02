@@ -302,7 +302,12 @@ class ThumbnailGrid(QWidget):
     
     def _arrange_grid(self):
         for i in reversed(range(self._grid_layout.count())):
-            self._grid_layout.itemAt(i).widget().setParent(None)
+            item = self._grid_layout.itemAt(i)
+            if item is None:
+                continue
+            widget = item.widget()
+            if widget is not None:
+                widget.setParent(None)
         
         row = 0
         col = 0
@@ -436,7 +441,10 @@ class ThumbnailGrid(QWidget):
             self._columns = new_columns
             self._arrange_grid()
     
-    def closeEvent(self, event):
+    def cleanup(self):
         self._thumbnail_loader.stop()
         self._thumbnail_loader.wait()
+    
+    def closeEvent(self, event):
+        self.cleanup()
         super().closeEvent(event)

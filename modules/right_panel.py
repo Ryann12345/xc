@@ -107,9 +107,12 @@ class TagEditor(QWidget):
     def _refresh_tags(self):
         for i in reversed(range(self._tags_layout.count())):
             item = self._tags_layout.itemAt(i)
-            if item.widget():
-                item.widget().setParent(None)
-                item.widget().deleteLater()
+            if item is None:
+                continue
+            widget = item.widget()
+            if widget is not None:
+                widget.setParent(None)
+                widget.deleteLater()
         
         if not self._tags:
             empty_label = QLabel("暂无标签", self._tags_container)

@@ -1,11 +1,11 @@
 from typing import Optional
 
-from PySide6.QtWidgets import QWidget, QHBoxLayout, QLabel, QFrame
+from PySide6.QtWidgets import QStatusBar, QWidget, QHBoxLayout, QLabel, QFrame
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 
 
-class StatusBar(QWidget):
+class StatusBar(QStatusBar):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._init_ui()
@@ -14,7 +14,10 @@ class StatusBar(QWidget):
         self.setFixedHeight(40)
         self.setStyleSheet("background-color: #007acc;")
         
-        layout = QHBoxLayout(self)
+        container = QWidget(self)
+        container.setStyleSheet("background-color: #007acc;")
+        
+        layout = QHBoxLayout(container)
         layout.setContentsMargins(15, 5, 15, 5)
         layout.setSpacing(20)
         
@@ -38,9 +41,11 @@ class StatusBar(QWidget):
         
         layout.addStretch(1)
         
-        self._status_label = QLabel("就绪", self)
+        self._status_label = QLabel("就绪", container)
         self._status_label.setStyleSheet("color: #ffffff; font-size: 12px;")
         layout.addWidget(self._status_label)
+        
+        self.addWidget(container, 1)
     
     def _create_stat_label(self, title: str, value: str) -> QLabel:
         label = QLabel(f"{title}: <b>{value}</b>", self)

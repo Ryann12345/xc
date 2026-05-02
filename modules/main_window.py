@@ -687,6 +687,9 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event):
         self._save_settings()
         
+        if hasattr(self, '_thumbnail_grid') and self._thumbnail_grid:
+            self._thumbnail_grid.cleanup()
+        
         if self._scanner and self._scanner.isRunning():
             self._scanner.cancel()
             self._scanner.wait()
