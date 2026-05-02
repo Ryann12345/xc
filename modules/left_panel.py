@@ -23,6 +23,7 @@ class TagListWidget(QListWidget):
         self._tags: List[TagInfo] = []
         self._selected_tags: Set[str] = set()
         self._show_favorites = False
+        self._show_duplicates = False
         
         self.setStyleSheet("""
             QListWidget {
@@ -83,20 +84,24 @@ class TagListWidget(QListWidget):
         if tag_name == "_all_":
             self._selected_tags.clear()
             self._show_favorites = False
+            self._show_duplicates = False
             self.tag_selection_changed.emit([])
             self.favorites_toggled.emit(False)
         elif tag_name == "_favorites_":
             self._selected_tags.clear()
             self._show_favorites = True
+            self._show_duplicates = False
             self.tag_selection_changed.emit([])
             self.favorites_toggled.emit(True)
         elif tag_name == "_duplicates_":
             self._selected_tags.clear()
             self._show_favorites = False
+            self._show_duplicates = True
             self.duplicates_requested.emit()
             self.favorites_toggled.emit(False)
         else:
             self._show_favorites = False
+            self._show_duplicates = False
             if tag_name in self._selected_tags:
                 self._selected_tags.discard(tag_name)
             else:
@@ -112,18 +117,19 @@ class TagListWidget(QListWidget):
             tag_name = item.data(Qt.UserRole)
             
             if tag_name == "_all_":
-                is_selected = not self._selected_tags and not self._show_favorites
+                is_selected = not self._selected_tags and not self._show_favorites and not self._show_duplicates
                 item.setSelected(is_selected)
             elif tag_name == "_favorites_":
                 item.setSelected(self._show_favorites)
             elif tag_name == "_duplicates_":
-                pass
+                item.setSelected(self._show_duplicates)
             else:
                 item.setSelected(tag_name in self._selected_tags)
     
     def clear_selection(self):
         self._selected_tags.clear()
         self._show_favorites = False
+        self._show_duplicates = False
         self._update_selection_visual()
 
 
